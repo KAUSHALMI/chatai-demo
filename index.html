@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AstroSathi — AI Astrology Chat</title>
+  <link rel="stylesheet" href="modern-styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="logo">AstroSathi</div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#features">Features</a>
+      <a href="#chat">Chat</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>अपना भविष्य जानिए — बुद्धिमत्ता के साथ</h1>
+      <p>AI-powered ज्योतिष चैट: अपनी जन्म सूचना दर्ज करें या सीधे पूछें। यह डेमो लोकल मोड पर चलता है।</p>
+      <a class="btn" href="#chat">चैट शुरू करें</a>
+    </section>
+
+    <section id="features" class="section">
+      <h2>मुख्य विशेषताएँ</h2>
+      <div class="grid">
+        <div class="box">
+          <h3>AI-ज्योतिष सलाह</h3>
+          <p>प्रश्न पूछें और AI आधारित सहज उत्तर पायें — करियर, प्रेम, स्वास्थ्य, वित्त और अधिक।</p>
+        </div>
+        <div class="box">
+          <h3>जन्म विवरण आधार</h3>
+          <p>आपकी जन्म-तिथि/समय/स्थान डालें ताकि उत्तर और वैयक्तिकृत हों।</p>
+        </div>
+        <div class="box">
+          <h3>मॉडर्न UI/UX</h3>
+          <p>साफ़, responsive और मोबाइल फ्रेंडली इंटरफेस।</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="chat" class="section">
+      <h2>AI Chat — पूछिए अपना सवाल</h2>
+
+      <div class="chat-layout">
+        <div class="chat-column">
+          <div id="chat-window" class="box chat-window" aria-live="polite"></div>
+
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input id="chat-input" placeholder='अपना सवाल लिखें... (उदा. "Mera career kaisa rahega?")' />
+            <button id="send-btn" type="submit">भेजें</button>
+          </form>
+
+          <div class="quick-actions">
+            <button class="sign-btn" data-q="Mera career kaisa rahega?">Career</button>
+            <button class="sign-btn" data-q="Meri shaadi kab hogi?">Shaadi</button>
+            <button class="sign-btn" data-q="Mere financials ka kya haal hai?">Finance</button>
+          </div>
+        </div>
+
+        <aside class="aside-column">
+          <div class="box">
+            <h3>Apni Janm Sujna Bharien</h3>
+            <div class="form">
+              <label>Janm Tithi</label>
+              <input id="birth-date" placeholder="DD-MM-YYYY" />
+              <label>Janm Samay</label>
+              <input id="birth-time" placeholder="HH:MM (24h)" />
+              <label>Janm Sthan</label>
+              <input id="birth-place" placeholder="City, Country" />
+              <button id="save-birth">Save (local)</button>
+            </div>
+            <hr style="margin:14px 0" />
+            <p style="font-size:13px">नोट: यह डेमो लोकल मोड पर काम करता है। रियल AI के लिए backend जोड़ें।</p>
+          </div>
+
+          <div class="box" style="margin-top:16px">
+            <h4>Privacy</h4>
+            <p style="font-size:13px">आपकी जन्म-सूचना इस डेमो में केवल लोकल स्टेट (localStorage) में रहती है।</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <h2>About AstroSathi</h2>
+      <p>AstroSathi एक prototype है जो AI-स्टाइल ज्योतिष सलाह देता है — इसे production में लगाने से पहले मॉडल-इंटीग्रेशन और प्राइवेसी आडिट करें।</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> AstroSathi — Designed with care.
+  </footer>
+
+  <script>
+    // Basic JS to handle chat and a mock AI reply (no backend)
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const chatWindow = document.getElementById('chat-window');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    const birthDate = document.getElementById('birth-date');
+    const birthTime = document.getElementById('birth-time');
+    const birthPlace = document.getElementById('birth-place');
+    const saveBirth = document.getElementById('save-birth');
+
+    const quickBtns = document.querySelectorAll('.sign-btn');
+
+    // Load birth info from localStorage if present
+    const birthKey = 'astro_birthday_info';
+    let birthInfo = JSON.parse(localStorage.getItem(birthKey) || '{}');
+    if (birthInfo.date) birthDate.value = birthInfo.date;
+    if (birthInfo.time) birthTime.value = birthInfo.time;
+    if (birthInfo.place) birthPlace.value = birthInfo.place;
+
+    // start with a greeting
+    appendBot('Namaste! मैं AstroSathi हूँ — अपनी जन्म सूचना दर्ज करके या सीधे पूछकर अपने भाग्य के बारे में जानिए।');
+
+    function appendUser(text) {
+      const el = document.createElement('div');
+      el.className = 'chat-row user';
+      el.innerHTML = '<div class="chat-bubble user-bubble">' + escapeHtml(text) + '</div>';
+      chatWindow.appendChild(el);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+    function appendBot(text) {
+      const el = document.createElement('div');
+      el.className = 'chat-row bot';
+      el.innerHTML = '<div class="chat-bubble bot-bubble">' + escapeHtml(text).replace(/\n/g, '<br/>') + '</div>';
+      chatWindow.appendChild(el);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function escapeHtml(unsafe) {
+      return unsafe
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    chatForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendUser(text);
+      chatInput.value = '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'सोच रहा है...';
+      mockAiReply(text, birthInfo).then(reply => {
+        appendBot(reply);
+      }).catch(()=>{
+        appendBot('क्षमा करें — कुछ गलती हुई। कृपया दोबारा कोशिश कीजिए।');
+      }).finally(()=>{
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'भेजें';
+      });
+    });
+
+    quickBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-q');
+        chatInput.value = q;
+        chatInput.focus();
+      });
+    });
+
+    saveBirth.addEventListener('click', () => {
+      birthInfo = {
+        date: birthDate.value.trim(),
+        time: birthTime.value.trim(),
+        place: birthPlace.value.trim()
+      };
+      localStorage.setItem(birthKey, JSON.stringify(birthInfo));
+      appendBot('आपकी जन्म-सूचना रिकॉर्ड कर ली गई है — अब कोई भी प्रश्न पूछें।');
+    });
+
+    // Mock AI reply logic (simple rules + random seeds)
+    function mockAiReply(userText, birth) {
+      return new Promise((res) => {
+        setTimeout(() => {
+          const lower = userText.toLowerCase();
+          let reply = '';
+          if (lower.includes('career') || lower.includes('naukri') || lower.includes('job')) {
+            reply = 'आपके करियर के लिए सितारे सकारात्मक दिखते हैं। इस समय धैर्य रखें और नए अवसरों पर ध्यान दें।';
+          } else if (lower.includes('pyaar') || lower.includes('love') || lower.includes('relationship')) {
+            reply = 'प्रेम संबंधों में यह महीना समझदारी और संवाद मांगता है — जो बातें आप दिल में रखते हैं, उन्हें साझा करें।';
+          } else if (lower.includes('kab') || lower.includes('when') || lower.includes('shaadi')) {
+            reply = 'शादी और गंभीर रिश्तों के चरण आने के संकेत हैं — सटीक पैटर्न के लिए अपनी जन्म-तिथि, समय और स्थान दर्ज करें।';
+          } else if (lower.includes('health') || lower.includes('swast') || lower.includes('tabiyat')) {
+            reply = 'स्वास्थ्य के मामले में साधारण सावधानियों का पालन करें — नियमित नींद और संतुलित आहार प्राथमिकता दें।';
+          } else {
+            const seeds = [
+              'नए आयाम खुलने वाले हैं — छोटे कदमों से शुरुआत करें।',
+              'वित्तीय स्थिति स्थिर होगी अगर आप बजट पर टिके रहें।',
+              'रिश्तों में नयी ऊर्जा आ सकती है—परखें और समझें।',
+              'सांत्वना के लिए परिवार का साथ मिलेगा।'
+            ];
+            reply = seeds[Math.floor(Math.random() * seeds.length)];
+            if (birth && birth.date) {
+              reply += '\n\n(आपने बताया: ' + (birth.date || '') + (birth.time ? ' | ' + birth.time : '') + (birth.place ? ' | ' + birth.place : '') + ')';
+            }
+          }
+          res(reply);
+        }, 900 + Math.random()*700);
+      });
+    }
+  </script>
+</body>
+</html>
